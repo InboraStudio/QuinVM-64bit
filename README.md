@@ -1,4 +1,10 @@
+<div align="center">
+
+<img src="docs/assets/hero-banner.jpg" alt="QuinVM — Native 64-bit Virtual Machine for Quin OS" width="100%" />
+
 # QuinVM
+
+**Native 64-bit desktop virtual machine for Quin OS on Linux (KVM) and Windows (WHPX).**
 
 [![CI](https://github.com/InboraStudio/QuinVM-64bit/actions/workflows/ci.yml/badge.svg)](https://github.com/InboraStudio/QuinVM-64bit/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/InboraStudio/QuinVM-64bit)](https://github.com/InboraStudio/QuinVM-64bit/releases)
@@ -7,11 +13,37 @@
 [![UI](https://img.shields.io/badge/UI-Qt%206-1f2937)](docs/ARCHITECTURE.md)
 [![Hypervisor](https://img.shields.io/badge/hypervisor-KVM%20%7C%20WHPX-1f2937)](docs/ARCHITECTURE.md)
 
+[Installation](docs/INSTALLATION.md) &middot; [Building](docs/BUILDING.md) &middot; [CLI Reference](docs/CLI.md) &middot; [Architecture](docs/ARCHITECTURE.md) &middot; [Shortcuts](docs/SHORTCUTS.md) &middot; [FAQ](docs/FAQ.md)
+
+</div>
+
+---
+
 QuinVM is a native 64-bit desktop virtual machine built specifically for Quin OS on Linux and Windows. Written in C++20 with Qt 6, it runs Quin OS directly on KVM (Linux) or Windows Hypervisor Platform (WHPX), with an optional QEMU fallback engine.
 
 QuinVM provides fast startup, hardware-accelerated 3D graphics via virglrenderer, growing `qcow2` virtual disks with snapshots and overlays, shared folders, clipboard integration, networking, audio, and integrated developer tools including a GDB stub and kernel log viewer.
 
 > **Important:** QuinVM does not bundle Quin OS. You must supply a complete Quin OS ISO image (`system.tar` inside `/quin/`) when creating a new machine. See [Installation](#installation) and [FAQ](docs/FAQ.md#why-is-quin-os-not-included) for details.
+
+---
+
+## Preview
+
+<div align="center">
+  <img src="docs/assets/showcase.jpg" alt="QuinVM Layered Virtualization Showcase" width="92%" />
+  <br />
+  <sub><em>Hardware-accelerated desktop virtualization with snapshots, shared folders, and dual KVM / WHPX backends.</em></sub>
+</div>
+
+---
+
+## Architecture
+
+<div align="center">
+  <img src="docs/assets/architecture.svg" alt="QuinVM Architecture Diagram" width="100%" />
+</div>
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for subsystem details, source layout, hypervisor interfaces, virtual devices, and security boundaries.
 
 ---
 

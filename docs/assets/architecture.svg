@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 440" width="960" height="440" role="img" aria-label="QuinVM Architecture Diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#111216"/>
+      <stop offset="100%" stop-color="#0b0c0f"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#23262e"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5" fill="none" stroke="#6b7280" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .title { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #f4f4f5; letter-spacing: 0.02em; }
+      .label { font: 600 12px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #e4e4e7; }
+      .sub { font: 400 10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #9ca3af; }
+      .group { font: 500 10px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #71717a; letter-spacing: 0.1em; }
+      .mono { font: 500 10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; fill: #a1a1aa; }
+      .box { fill: #15171c; stroke: #2c3038; stroke-width: 1; }
+      .box-hi { fill: #191b22; stroke: #404552; stroke-width: 1; }
+      .frame { fill: rgba(21, 23, 28, 0.55); stroke: #262932; stroke-width: 1; stroke-dasharray: 3 3; }
+      .line { stroke: #4b5563; stroke-width: 1.1; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="960" height="440" rx="14" fill="url(#bg)"/>
+  <rect width="960" height="440" rx="14" fill="url(#dots)" opacity="0.6"/>
+  <rect x="0.5" y="0.5" width="959" height="439" rx="13.5" fill="none" stroke="#252830"/>
+
+  <!-- Header -->
+  <text x="36" y="34" class="title">QuinVM Architecture</text>
+  <text x="924" y="34" text-anchor="end" class="mono">C++20 / Qt 6 / KVM / WHPX</text>
+  <line x1="36" y1="48" x2="924" y2="48" stroke="#1f222a" stroke-width="1"/>
+
+  <!-- Layer 1: Frontends -->
+  <text x="36" y="72" class="group">FRONTENDS AND CONTROL</text>
+  <rect x="36" y="82" width="212" height="58" rx="8" class="box-hi"/>
+  <text x="142" y="107" text-anchor="middle" class="label">Qt 6 Desktop App</text>
+  <text x="142" y="124" text-anchor="middle" class="sub">Library, VM window, dev tools</text>
+
+  <rect x="266" y="82" width="212" height="58" rx="8" class="box-hi"/>
+  <text x="372" y="107" text-anchor="middle" class="label">CLI and Headless</text>
+  <text x="372" y="124" text-anchor="middle" class="sub">quinvm / quinvm.com / headless</text>
+
+  <rect x="496" y="82" width="212" height="58" rx="8" class="box-hi"/>
+  <text x="602" y="107" text-anchor="middle" class="label">Input and Clipboard</text>
+  <text x="602" y="124" text-anchor="middle" class="sub">HookGrab, Wayland inhibit</text>
+
+  <rect x="726" y="82" width="198" height="58" rx="8" class="box-hi"/>
+  <text x="825" y="107" text-anchor="middle" class="label">GDB Remote Stub</text>
+  <text x="825" y="124" text-anchor="middle" class="sub">Breakpoints, symbols, log</text>
+
+  <!-- Connectors Layer 1 -> Layer 2 -->
+  <path d="M 142 140 L 142 168" class="line" marker-end="url(#arrow)"/>
+  <path d="M 372 140 L 372 168" class="line" marker-end="url(#arrow)"/>
+  <path d="M 602 140 L 602 168" class="line" marker-end="url(#arrow)"/>
+  <path d="M 825 140 L 825 168" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Layer 2: Core Engine -->
+  <rect x="36" y="170" width="888" height="122" rx="10" class="frame"/>
+  <text x="52" y="191" class="group">CORE ENGINE  (libquinvm-engine.a, NO QT DEPENDENCY)</text>
+
+  <rect x="52" y="204" width="160" height="72" rx="7" class="box"/>
+  <text x="132" y="229" text-anchor="middle" class="label">Boot Loader</text>
+  <text x="132" y="246" text-anchor="middle" class="sub">Multiboot2, ACPI (16 vCPU)</text>
+  <text x="132" y="261" text-anchor="middle" class="mono">engine/boot/</text>
+
+  <rect x="226" y="204" width="160" height="72" rx="7" class="box"/>
+  <text x="306" y="229" text-anchor="middle" class="label">Storage and Disk</text>
+  <text x="306" y="246" text-anchor="middle" class="sub">qcow2, overlays, snapshots</text>
+  <text x="306" y="261" text-anchor="middle" class="mono">engine/disk/</text>
+
+  <rect x="400" y="204" width="160" height="72" rx="7" class="box"/>
+  <text x="480" y="229" text-anchor="middle" class="label">Virtual Devices</text>
+  <text x="480" y="246" text-anchor="middle" class="sub">PCI, NVMe, virtio, AC'97</text>
+  <text x="480" y="261" text-anchor="middle" class="mono">engine/devices/</text>
+
+  <rect x="574" y="204" width="160" height="72" rx="7" class="box"/>
+  <text x="654" y="229" text-anchor="middle" class="label">Graphics and Net</text>
+  <text x="654" y="246" text-anchor="middle" class="sub">virglrenderer, libslirp</text>
+  <text x="654" y="261" text-anchor="middle" class="mono">engine/gl/, net.cpp</text>
+
+  <rect x="748" y="204" width="160" height="72" rx="7" class="box"/>
+  <text x="828" y="229" text-anchor="middle" class="label">Shared Folders</text>
+  <text x="828" y="246" text-anchor="middle" class="sub">Isolated Place boundary</text>
+  <text x="828" y="261" text-anchor="middle" class="mono">place.h, share.cpp</text>
+
+  <!-- Connectors Layer 2 -> Layer 3 -->
+  <path d="M 184 292 L 184 322" class="line" marker-end="url(#arrow)"/>
+  <path d="M 480 292 L 480 322" class="line" marker-end="url(#arrow)"/>
+  <path d="M 776 292 L 776 322" class="line" marker-end="url(#arrow)"/>
+
+  <!-- Layer 3: Hypervisor & Platform Backends -->
+  <text x="36" y="314" class="group">HYPERVISOR AND HOST BACKENDS</text>
+
+  <rect x="36" y="324" width="286" height="80" rx="8" class="box-hi"/>
+  <text x="179" y="350" text-anchor="middle" class="label">Linux — KVM</text>
+  <text x="179" y="368" text-anchor="middle" class="sub">/dev/kvm, EGL, PulseAudio / PipeWire</text>
+  <text x="179" y="386" text-anchor="middle" class="mono">engine/hv/kvm.cpp + linux/</text>
+
+  <rect x="337" y="324" width="286" height="80" rx="8" class="box-hi"/>
+  <text x="480" y="350" text-anchor="middle" class="label">Windows — WHPX</text>
+  <text x="480" y="368" text-anchor="middle" class="sub">WinHvPlatform, decode + irqchip, WGL, WASAPI</text>
+  <text x="480" y="386" text-anchor="middle" class="mono">engine/hv/whpx.cpp + windows/</text>
+
+  <rect x="638" y="324" width="286" height="80" rx="8" class="box-hi"/>
+  <text x="781" y="350" text-anchor="middle" class="label">Fallback — QEMU</text>
+  <text x="781" y="368" text-anchor="middle" class="sub">Optional engine=qemu compatibility path</text>
+  <text x="781" y="386" text-anchor="middle" class="mono">machines/qemu.cpp</text>
+</svg>

@@ -28,7 +28,8 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             cmake ninja-build g++ pkg-config \
             zlib1g-dev liblz4-dev libslirp-dev libvirglrenderer-dev libepoxy-dev \
-            qt6-base-dev qt6-base-private-dev libwayland-dev wayland-protocols
+            qt6-base-dev qt6-base-private-dev libwayland-dev wayland-protocols \
+            xorriso qemu-utils e2fsprogs
 
       - name: Determine version
         id: meta

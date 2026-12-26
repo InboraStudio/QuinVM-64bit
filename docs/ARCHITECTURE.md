@@ -2,6 +2,10 @@
 
 QuinVM separates its platform-independent virtualization engine and machine manager from the platform backends and the Qt 6 user interface. The core engine (`quinvm-engine`) has no dependency on Qt.
 
+<div align="center">
+  <img src="assets/architecture.svg" alt="QuinVM Architecture Diagram" width="100%" />
+</div>
+
 ---
 
 ## Source Layout
