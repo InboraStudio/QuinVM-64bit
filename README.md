@@ -180,4 +180,4 @@ The engine unit test suite (`build/quinvm-test`) runs without KVM on Linux and c
 
 ## Maintainers
 
-Maintained by the Quin OS Team/ Inbora Studio(`studio.inbora@gmail.com`) under InboraStudio.
+Maintained by the Quin OS Team (`studio.inbora@gmail.com`) under InboraStudio.
