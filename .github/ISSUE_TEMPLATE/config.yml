@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support and Diagnostics
+    url: https://github.com/InboraStudio/QuinVM-64bit/blob/main/SUPPORT.md
+    about: Diagnostic commands and troubleshooting steps before opening an issue.
+  - name: Security Vulnerability Reporting
+    url: https://github.com/InboraStudio/QuinVM-64bit/blob/main/SECURITY.md
+    about: Do not report security vulnerabilities in public issues.

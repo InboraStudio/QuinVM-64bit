@@ -1,0 +1,71 @@
+name: Bug Report
+description: Report a crash, rendering problem, hypervisor issue, or incorrect behavior in QuinVM.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please run `quinvm engine` and `quinvm check` before submitting a report. Do not attach personal disk images or credentials.
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Description
+      description: Clear summary of what happened and what you expected.
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Create machine with ...
+        2. Start with ...
+        3. Observe ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Host Operating System
+      options:
+        - Windows 11
+        - Windows 10 (2004 or newer)
+        - Linux (x86_64)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: QuinVM Version
+      placeholder: "e.g. 0.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Hypervisor Backend
+      options:
+        - WHPX (Windows)
+        - KVM (Linux)
+        - QEMU fallback
+        - Unknown
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardware
+    attributes:
+      label: Hardware and OS Build
+      placeholder: "CPU, GPU, RAM, OS build or Linux kernel version"
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostic Output
+      description: Paste relevant output from `quinvm engine`, `quinvm check` (`report.txt`), or `quinvm log NAME --problems`.
+      render: text

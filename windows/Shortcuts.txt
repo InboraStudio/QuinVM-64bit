@@ -1,0 +1,64 @@
+QUINVM: KEYBOARD SHORTCUTS
+
+While Quin's window is in front, every key goes to Quin, also Alt+Tab, Alt+F4
+and the Windows key. Windows keeps only Ctrl+Alt+Del and Win+L.
+
+
+THE QUINVM WINDOW
+
+  Right Ctrl              gives the shortcuts back to Windows; again: back to Quin
+  Right Ctrl + F11        full screen, and back
+  Right Ctrl + F12        the developer window: Quin's log, graphs and the build
+  Right Ctrl + F5         builds Quin again and restarts it (for work on Quin)
+
+  Drag files from Windows onto the window to copy them into Quin.
+  Text copied in Windows can be pasted in Quin, and the other way round.
+  Closing the window asks: Save (goes on from there next time), Switch off,
+  or Keep running.
+
+
+THE LIST OF MACHINES
+
+  Up, Down                choose a machine
+  Enter                   start it
+  Ctrl + N                a new machine
+  Ctrl + W or Ctrl + Q    close
+
+
+INSIDE QUIN   (Super is the Windows key)
+
+  Ctrl + Space            Spotlight: search apps, files and settings
+  Super + Space           the same
+  Super + A               all apps
+  Super + Tab             all windows
+  Alt + Tab               the next window; with Shift the one before
+  Alt + F4                close the window
+  Ctrl + Tab              the next tab
+  Super + N               notifications
+  Super + V               clipboard history
+  Super + .               emoji and symbols
+  Super + R               record the screen
+  PrtSc                   take a screenshot
+  Super + =  Super + -    zoom in and out
+  Ctrl + Super + Left     the desktop to the left, or with Right to the right;
+                          with Shift the window comes along
+  Ctrl + Super + D        one more desktop
+  Super + L               lock the screen. On a Windows PC, Windows takes this one
+                          and locks itself; use Quin's own menu instead
+
+
+THE DEVELOPER WINDOW
+
+  Ctrl + F                search the log
+  F5                      build
+  Ctrl + W or Ctrl + Q    close
+
+
+IN A TERMINAL
+
+  quinvm                  the list of machines
+  quinvm start NAME --fullscreen
+  quinvm check            tries everything on this PC and writes a report
+  quinvm place            where Quin's disk and the machines are kept
+  quinvm place FOLDER     moves them there
+  quinvm help             everything else

@@ -1,0 +1,136 @@
+# QuinVM — Complete Reference
+
+> QuinVM is a native 64-bit desktop virtual machine built specifically for Quin OS on Linux and Windows, written in C++20 and Qt 6. It runs Quin OS directly on KVM (Linux) or Windows Hypervisor Platform (WHPX), with an optional QEMU fallback engine.
+
+Repository: https://github.com/InboraStudio/QuinVM-64bit
+Organization: InboraStudio (Quin OS Team)
+Contact: quinos@inborastudio.com
+Version: 0.2.0
+
+---
+
+## Summary and Entity Definition
+
+QuinVM is a purpose-built x86_64 virtualization application and headless engine targeting Quin OS. Unlike general-purpose hypervisors, QuinVM directly implements Quin OS's Multiboot2 boot rules, `grubenv` trial-boot fallback, screen-size injection, disk provisioning from `/quin/system.tar`, kernel log streaming, symbol resolution, and GDB debugging workflow.
+
+QuinVM does not bundle Quin OS. Users must supply a complete Quin OS ISO image (approximately 2 GB, built by `tools/release/full-disc.sh` in the Quin OS repository) containing `/quin/system.tar`. The smaller development `quin.iso` contains only boot files and requires a matching pre-existing disk image.
+
+---
+
+## System Requirements
+
+### Windows
+- Windows 10 version 2004 (build 19041) or newer, or Windows 11 (x86_64).
+- Hardware virtualization (Intel VT-x or AMD-V/SVM) enabled in UEFI/BIOS.
+- Windows Hypervisor Platform enabled (`dism.exe /online /enable-feature /featurename:HypervisorPlatform /all /norestart`).
+- Boot configuration set to `hypervisorlaunchtype auto` (`bcdedit.exe /set hypervisorlaunchtype auto`).
+- OpenGL via WGL for optional GPU acceleration (virglrenderer).
+- WASAPI (built into Windows) for audio.
+
+### Linux
+- x86_64 Linux with KVM enabled and accessible (`/dev/kvm`).
+- Runtime libraries for GUI binary: Qt 6 (`Core`, `Gui`, `Widgets`, `OpenGL`, `DBus`), `virglrenderer`, `libepoxy`, `libslirp`, `liblz4`, `zlib`.
+- Optional runtime libraries: `libwayland-client` (Wayland shortcut inhibit), `libpulse-simple.so.0` and `libpulse.so.0` (PulseAudio or PipeWire audio via `dlopen`).
+- OpenGL via EGL for optional GPU acceleration (virglrenderer).
+
+---
+
+## Core Architecture and Source Layout
+
+- `app/` — Qt 6 library window, setup wizard, developer window, widget kit, PNG icons.
+- `cli/headless.cpp` — Headless CLI entry point (`quinvm-headless`, no Qt dependency).
+- `display/` — VM display window (`window.cpp`), OpenGL surface, keyboard grab (`grab.cpp`), `main.cpp`.
+- `engine/` — Platform-independent core static library (`quinvm-engine`):
+  - `boot/` — ISO/file access, `grubenv` parser, Multiboot2 loader, ACPI table builder (up to 16 vCPUs).
+  - `debug/` — GDB remote stub (`gdb.cpp`) and kernel symbol/source-line resolver (`symbols.cpp`).
+  - `devices/` — PCI, chipset (`PM1a` at `0x604`), NVMe, virtio, virtio-gpu (2D + 3D virgl), tablet, virtio-net (libslirp), shared folders (`share.cpp`, `place.h`), AC'97 audio, serial console.
+  - `disk/` — `qcow2` disks, copy-on-write overlays, snapshots (`snapshots.cpp`), and fresh `ext2` disk provisioning from `/quin/system.tar` (`fresh.cpp`).
+  - `gl/` — `virglrenderer` integration and OpenGL context interface.
+  - `hv/` — `Hypervisor`, `Vcpu`, `ExitHandler` (`hv.h`); Linux KVM (`kvm.cpp`); Windows WHPX (`whpx.cpp`); x86 instruction decoder (`decode.cpp`); I/O APIC, dual 8259 PICs, and 8254 PIT (`irqchip.cpp`).
+- `linux/` — Linux implementations (`pc.cpp`, `place.cpp`, `sound.cpp`, `gl.cpp`).
+- `windows/` — Windows POSIX compatibility layer (`posix.cpp`, `include/`), Win32 helpers (`pc.cpp`, `place.cpp`, `sound.cpp`, `gl.cpp`), console wrapper (`console.cpp` -> `quinvm.com`), cross-compile toolchain (`toolchain.cmake`), build/packaging scripts (`build.sh`, `collect.py`, `make-installer.sh`, `quinvm.nsi`), `Shortcuts.txt`.
+- `machines/` — Machine store (`store.cpp`), CLI and launcher (`launch.cpp`), QEMU fallback (`qemu.cpp`), developer runner (`develop.cpp`), host diagnostic suite (`check.cpp`).
+- `tests/` — Engine unit test suite (`engine_test.cpp`, requires no KVM) and `whp_on_kvm.cpp` Wine test shim.
+
+---
+
+## Key Security and Safety Design Choices
+
+- Shared folder isolation via `Place` (`linux/place.cpp`, `windows/place.cpp`): blocks `..` traversal and symlink escapes outside shared roots. On Windows, OneDrive reparse points are safely reopened with file identity verification.
+- Host clipboard sync ignores entries marked `x-kde-passwordManagerHint` so password-manager secrets stay on the host.
+- Guest RAM is mapped with `MADV_DONTDUMP` on Linux so crash dumps do not capture guest files or passwords.
+- Windows installer runs per-user (`%LOCALAPPDATA%\Programs\QuinVM`) with `RequestExecutionLevel user`. Elevation is only requested if the user opts to enable WHPX or `hypervisorlaunchtype`.
+- Storage moves (`setPlace`) copy, byte-compare, update `place.txt`, rewrite `machine.conf` / overlay backing paths / snapshot indexes, and delete the original only after verification.
+
+---
+
+## Command-Line Interface Summary
+
+- `quinvm` — open library window
+- `quinvm list` — list saved machines
+- `quinvm new NAME [--disk FILE | --copy FILE | --template NAME | --fresh GB] [--storage FOLDER] [SETTING=VALUE...]`
+- `quinvm start NAME [--fullscreen] [--headless] [--previous | --disc] [--fresh] [--gdb] [--engine quinvm|qemu]`
+- `quinvm run NAME` — run attached to terminal
+- `quinvm stop NAME [--force]`, `restart`, `pause`, `resume`, `save`, `delete NAME [--yes]`
+- `quinvm snapshot NAME [TEXT] [--disk-only]`, `snapshots`, `back NAME NUMBER [--yes]`, `forget NAME NUMBER`
+- `quinvm clone NAME NEW-NAME`, `template NAME NEW-NAME`
+- `quinvm put NAME FILE... [--to FOLDER]`, `get NAME FILE [FOLDER]`, `copy NAME TEXT`, `paste NAME`
+- `quinvm show NAME`, `set NAME SETTING=VALUE...`
+- `quinvm log NAME [-f] [--problems] [--only TEXT] [--build]`, `screenshot NAME FILE.png`, `status NAME`
+- `quinvm key NAME CHORD`, `type NAME TEXT`, `click NAME X Y`, `dclick`, `rclick`, `move`, `wheel`
+- `quinvm develop NAME`, `rebuild NAME`, `gdb NAME [ARG...]`, `where NAME ADDRESS`, `stats NAME [-f]`
+- `quinvm check [quin.iso]`, `install [--undo]`, `place [FOLDER]`, `engine`
+
+Settings keys for `set`/`new`: `memory`, `cpus` (1-16), `graphics` (`card`|`processor`), `screen` (`window`|`quin`|`pc`|`WxH`), `fullscreen`, `sound` (`on`|`silent`|`off`), `clipboard`, `network`, `drives`, `engine` (`auto`|`quinvm`|`qemu`), `name`, `system`, `disk`, `forward+=HOST:GUEST`, `forward-=HOST:GUEST`, `share+=FOLDER`, `share-read-only+=FOLDER`, `share-=FOLDER`, `build`.
+
+---
+
+## Building from Source
+
+### Linux
+With local dependency unpack (no system install):
+```bash
+./get-deps.sh
+cmake -G Ninja -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+With system packages (Ubuntu 24.04):
+```bash
+sudo apt-get install -y cmake ninja-build g++ pkg-config zlib1g-dev liblz4-dev libslirp-dev libvirglrenderer-dev libepoxy-dev qt6-base-dev qt6-base-private-dev libwayland-dev wayland-protocols
+cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+### Windows (MSYS2 CLANG64)
+Install MSYS2 into `C:\msys64`, then run `Build on Windows.bat` (or `bash windows/build.sh` inside MSYS2 CLANG64). Outputs `build-win/app/` and `build-win/QuinVM-Setup.exe`.
+
+### Cross-Compile Windows from Linux
+```bash
+./get-deps-windows.sh
+cmake -G Ninja -S . -B build-win -DCMAKE_TOOLCHAIN_FILE=windows/toolchain.cmake
+cmake --build build-win
+bash windows/make-installer.sh
+```
+
+---
+
+## Keyboard Shortcuts
+
+- `Right Ctrl` — release/recapture keyboard grab
+- `Right Ctrl + F11` — full screen toggle
+- `Right Ctrl + F12` — developer window
+- `Right Ctrl + F5` — rebuild Quin OS and restart
+- Host-reserved on Windows: `Ctrl+Alt+Del` and `Win+L`
+- Forwarded to Quin OS while focused: `Alt+Tab`, `Alt+F4`, `Super`/`Windows` key combinations, `Ctrl+Esc`
+
+---
+
+## Current Verification Status
+
+- Verified on real Windows 11 build 26300 (Ryzen 9 9900X, RTX 5070 Ti): `quinvm check` reported 11 passed / 0 failed (1, 2, 8 vCPUs, GPU, network, snapshots, save/resume); desktop reached in ~0.7 seconds at 100 fps.
+- Storage migration across two drives with saved machine, snapshot, template, overlays, and interrupted move tested on Windows.
+- Shared Windows/Linux code rebuilt and tested on Linux on 26 December 2026.
+- Pending real-hardware verification (documented in `HANDOFF.md`): WASAPI audio, keyboard hook across additional Windows setups, enabling WHPX/hypervisor from the installer, USB drives, GDB breakpoints on Windows, manual `QUINVM_WHP=sipi`, OneDrive reparse-point reading, picking storage folder with mouse in UI, and deleting dual-folder machines in UI.

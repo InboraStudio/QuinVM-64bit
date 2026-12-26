@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: QuinVM
+message: "If you reference QuinVM in documentation, articles, or software indexes, please cite it using this metadata."
+type: software
+authors:
+  - name: "Quin OS Team"
+    email: "quinos@inborastudio.com"
+    affiliation: "InboraStudio"
+version: 0.2.0
+date-released: 2026-12-26
+repository-code: "https://github.com/InboraStudio/QuinVM-64bit"
+url: "https://github.com/InboraStudio/QuinVM-64bit"
+abstract: "QuinVM is a native 64-bit desktop virtual machine for Quin OS on Linux (KVM) and Windows (WHPX), written in C++20 and Qt 6 with virglrenderer 3D graphics, qcow2 snapshots, shared folders, and integrated kernel debugging."
+keywords:
+  - quinvm
+  - quin-os
+  - virtual-machine
+  - hypervisor
+  - kvm
+  - whpx
+  - x86-64
+  - cpp20
+  - qt6
+  - virglrenderer
+  - qcow2

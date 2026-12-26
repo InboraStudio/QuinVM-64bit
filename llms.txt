@@ -1,0 +1,43 @@
+# QuinVM
+
+> QuinVM is a native 64-bit desktop virtual machine built specifically for Quin OS on Linux and Windows, written in C++20 and Qt 6. It uses KVM on Linux and Windows Hypervisor Platform (WHPX) on Windows, with an optional QEMU fallback engine.
+
+QuinVM is developed by the Quin OS Team (InboraStudio) at https://github.com/InboraStudio/QuinVM-64bit. Current version in source: `0.2.0`.
+
+## Key Facts
+
+- Languages and frameworks: C++20, Qt 6 (Widgets, OpenGL, Core, Gui, DBus on Linux), CMake 3.22+, Ninja.
+- Host platforms: Linux x86_64 (KVM) and Windows x86_64 (Windows 10 version 2004 / build 19041 or newer, Windows 11, WHPX).
+- Graphics: virtio-gpu with optional 3D acceleration via virglrenderer (EGL on Linux, WGL on Windows).
+- Storage: `qcow2` with sparse growing `ext2` disks (4-128 GB, default 32 GB), copy-on-write overlays, templates, live/disk-only snapshots, and suspend/resume.
+- Networking: virtio-net with libslirp user-mode NAT and TCP port forwarding.
+- Audio: AC'97 backed by PulseAudio/PipeWire (`dlopen` of `libpulse-simple.so.0` and `libpulse.so.0`) on Linux and WASAPI on Windows.
+- Shared folders: isolated host directory access through `Place`, blocking path traversal and symlink escapes.
+- Developer tools: built-in GDB remote stub, kernel symbol resolution, live kernel log viewer, developer window, and `quinvm-headless`.
+- Guest OS media: QuinVM does not bundle Quin OS. Users must supply a complete Quin OS ISO containing `/quin/system.tar` (~2 GB).
+
+## Documentation
+
+- [README.md](README.md): Project overview, features, requirements, quick start, and links.
+- [docs/README.md](docs/README.md): Full documentation index.
+- [docs/INSTALLATION.md](docs/INSTALLATION.md): Windows installer/portable and Linux setup instructions, storage placement.
+- [docs/BUILDING.md](docs/BUILDING.md): Native Linux build, native Windows MSYS2 CLANG64 build, and Linux-to-Windows cross-compilation.
+- [docs/CLI.md](docs/CLI.md): Complete `quinvm` and `quinvm-headless` command and configuration reference.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): Subsystem layout, hypervisor interfaces, devices, disk stack, display, and debugging.
+- [docs/SHORTCUTS.md](docs/SHORTCUTS.md): Window, library, guest OS, developer window, and terminal shortcuts.
+- [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md): Common WHPX, KVM, Wayland, OneDrive, and disc provisioning issues.
+- [docs/FAQ.md](docs/FAQ.md): Concise Q&A covering compatibility, graphics, storage, shortcuts, and testing.
+- [HANDOFF.md](HANDOFF.md): Current Windows port status, verified hardware results, and unverified areas.
+
+## Project Governance
+
+- [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md): Contributor Covenant v2.1.
+- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution workflow, coding conventions, and test requirements.
+- [SECURITY.md](SECURITY.md): Security boundaries and vulnerability reporting.
+- [SUPPORT.md](SUPPORT.md): Support channels and required diagnostics.
+- [CHANGELOG.md](CHANGELOG.md): Release history.
+- [CITATION.cff](CITATION.cff): Machine-readable citation metadata.
+
+## Extended Reference
+
+- [llms-full.txt](llms-full.txt): Single-file complete factual reference for language models and answer engines.

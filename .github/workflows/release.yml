@@ -1,0 +1,199 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version label for packaged artifacts (defaults to windows/quinvm.rc ProductVersion)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: Build Linux Release (x86_64)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake ninja-build g++ pkg-config \
+            zlib1g-dev liblz4-dev libslirp-dev libvirglrenderer-dev libepoxy-dev \
+            qt6-base-dev qt6-base-private-dev libwayland-dev wayland-protocols
+
+      - name: Determine version
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "${EVENT_NAME}" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [ -n "${INPUT_VERSION}" ]; then
+            VERSION="${INPUT_VERSION#v}"
+          else
+            VERSION="$(sed -n 's/.*"ProductVersion", "\(.*\)"/\1/p' windows/quinvm.rc)"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure and build
+        run: |
+          cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+
+      - name: Run unit tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package Linux archive
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          STAGE="dist/quinvm-${VERSION}-linux-x86_64"
+          mkdir -p "${STAGE}/docs"
+          strip -o "${STAGE}/quinvm" build/quinvm
+          strip -o "${STAGE}/quinvm-headless" build/quinvm-headless
+          chmod 755 "${STAGE}/quinvm" "${STAGE}/quinvm-headless"
+          cp README.md CODE_OF_CONDUCT.md CHANGELOG.md "${STAGE}/"
+          cp docs/INSTALLATION.md docs/SHORTCUTS.md docs/CLI.md docs/TROUBLESHOOTING.md "${STAGE}/docs/"
+          tar -C dist -czf "dist/quinvm-${VERSION}-linux-x86_64.tar.gz" "quinvm-${VERSION}-linux-x86_64"
+          rm -rf "${STAGE}"
+          (cd dist && sha256sum "quinvm-${VERSION}-linux-x86_64.tar.gz" > linux.sha256)
+
+      - name: Upload Linux release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: |
+            dist/quinvm-*.tar.gz
+            dist/linux.sha256
+          if-no-files-found: error
+
+  windows:
+    name: Build Windows Release (x86_64)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 CLANG64
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: CLANG64
+          update: true
+          install: >-
+            mingw-w64-clang-x86_64-clang
+            mingw-w64-clang-x86_64-lld
+            mingw-w64-clang-x86_64-llvm-tools
+            mingw-w64-clang-x86_64-cmake
+            mingw-w64-clang-x86_64-ninja
+            mingw-w64-clang-x86_64-python
+            mingw-w64-clang-x86_64-qt6-base
+            mingw-w64-clang-x86_64-virglrenderer
+            mingw-w64-clang-x86_64-libslirp
+            mingw-w64-clang-x86_64-libepoxy
+            mingw-w64-clang-x86_64-lz4
+            mingw-w64-clang-x86_64-zlib
+            mingw-w64-clang-x86_64-nsis
+
+      - name: Determine version
+        id: meta
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "${EVENT_NAME}" = "push" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [ -n "${INPUT_VERSION}" ]; then
+            VERSION="${INPUT_VERSION#v}"
+          else
+            VERSION="$(sed -n 's/.*"ProductVersion", "\(.*\)"/\1/p' windows/quinvm.rc)"
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Configure and build
+        run: |
+          ROOT=$(cygpath -m /clang64)
+          cmake -G Ninja -S . -B build-win \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_C_COMPILER=clang \
+            -DCMAKE_CXX_COMPILER=clang++ \
+            "-DCMAKE_FIND_ROOT_PATH=$ROOT" \
+            "-DRCC=$ROOT/share/qt6/bin/rcc.exe"
+          cmake --build build-win
+
+      - name: Package Windows installer and portable archive
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          ROOT=$(cygpath -m /clang64)
+          export QUINVM_CLANG64="$ROOT"
+          bash windows/make-installer.sh
+          mkdir -p dist
+          SETUP="QuinVM-${VERSION}-Windows-x86_64-Setup.exe"
+          PORTABLE="QuinVM-${VERSION}-Windows-x86_64-portable.zip"
+          cp build-win/QuinVM-Setup.exe "dist/${SETUP}"
+          cp windows/Shortcuts.txt build-win/app/Shortcuts.txt
+          python3 -I - "$PORTABLE" <<'PY'
+          import os, sys, zipfile
+          out = os.path.join("dist", sys.argv[1])
+          base = os.path.join("build-win", "app")
+          with zipfile.ZipFile(out, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+              for root, _, files in os.walk(base):
+                  for name in sorted(files):
+                      full = os.path.join(root, name)
+                      rel = os.path.relpath(full, base)
+                      zf.write(full, arcname=os.path.join("QuinVM", rel))
+          PY
+          (cd dist && sha256sum "${SETUP}" "${PORTABLE}" > windows.sha256)
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: |
+            dist/QuinVM-*-Windows-x86_64-Setup.exe
+            dist/QuinVM-*-Windows-x86_64-portable.zip
+            dist/windows.sha256
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Assemble SHA256SUMS.txt
+        run: |
+          cd release-assets
+          cat linux.sha256 windows.sha256 > SHA256SUMS.txt
+          rm -f linux.sha256 windows.sha256
+          ls -la
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          files: |
+            release-assets/*
